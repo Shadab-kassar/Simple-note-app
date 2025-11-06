@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@flaticon/flaticon-uicons/css/all/all"; 
+.font-custom{
+  font-family: 'Lobster Two', system-ui, sans-serif;
+}
+
