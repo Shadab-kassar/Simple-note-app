@@ -1,22 +1,26 @@
 import React, { useEffect, useState } from 'react'
 import AddNote from './AddNote';
 import { preconnect } from 'react-dom';
+import { useParams } from 'react-router';
 
-export default function DAta(props) {
+export default function Data() {
+
+  const [count,setCount]= useState(0);
+  let par = localStorage.getItem("Login")
+  // console.log(par)
 
   const [notpop, setNotpon] = useState("");
   const [deletepop, setDeletepop] = useState(false);
   const [deleteid, setdeleteid] = useState(null);
 
   const [parsed, setParsed] = useState(() => {
-  const stored = localStorage.getItem("data");
-  try {
-    return JSON.parse(stored) || [];
-  } catch {
-    console.error("Could not parse stored data");
-    return [];
-  }
+  const data = localStorage.getItem("data")?JSON.parse(localStorage.getItem("data")):[];
+
+    return data || []
+      
   });
+  
+  // console.log(parsed)
   
   const cancelpop=()=>{
     setNotpon("")
@@ -24,42 +28,89 @@ export default function DAta(props) {
 
   const deleteNote = (id) => {
     setParsed(prev => {
-      const next = prev.filter(item => item.id !== id);
-      localStorage.setItem("data", JSON.stringify(next));
-      return next;
+      let index = prev.findIndex(item=>item.email===par)
+      if(index !== -1){
+        let prevnote = prev[index].notes
+        const next = prevnote.filter(item => item.id !== id);
+        prev[index].notes = next
+        console.log(prev)
+        localStorage.setItem("data", JSON.stringify(prev));
+        return prev;
+      }
     })
   }
 
-
   const addNote=(id, title, tag, description)=>{
-    let newobj = {id:id, title:title, tag:tag, description:description}
-    setParsed(prev=>{
-      let data = [...prev, newobj]
-    localStorage.setItem("data",JSON.stringify(data)) 
-    return data;
-    })
+
+    let newobj = {email:par,notes:[{id:id, title:title, tag:tag, description:description}]}
+
+    setParsed(prev => {
+    let newState;
+    if (prev.length === 0) {
+      newState = [ newobj ];
+    } else {
+      const index = prev.findIndex(item => item.email === par);
+      if (index !== -1) {
+        // update that item
+        newState = prev.map((item, i) => {
+          if (i === index) {
+            return {
+              ...item,
+              notes: [...(item.notes || []), { id, title, tag, description }]
+            };
+          }
+          return item;
+        });
+      } else {
+        newState = [...prev, newobj];
+      }
+    }
+    // No localStorage inside here
+    localStorage.setItem("data", JSON.stringify(newState));
+    return newState;
+  });
     cancelpop();
   }
 
   const updateNote=(tag, description)=>{
-    console.log("update")
-    console.log(deleteid)
-    console.log(tag,description)
+    setParsed(prev => {
+      const index = prev.findIndex(item => item.email === par);
+      if (index === -1) return prev;
 
-    setParsed(prev=>{
-      const next = prev.filter(item => item.id !== deleteid);
-      const present = prev.filter(item => item.id==deleteid);
-      const newobj = {id:deleteid, title:present[0].title, tag:tag, description:description}
-      let data = [...next, newobj]
-      localStorage.setItem("data",JSON.stringify(data)) 
-      return data;
-    })
+      const prevnote = prev[index].notes || [];
+      const target = prevnote.find(item => item.id == deleteid);
+      if (!target) {
+        console.warn("Note not found for deleteid:", deleteid);
+        return prev;
+      }
+
+      // updated note data
+      const updatedNote = {
+        id: deleteid,
+        title: target.title,
+        tag: tag,
+        description: description
+      };
+
+      // build new note array
+      const updatedNotes = prevnote.map(item =>
+        item.id == deleteid ? updatedNote : item
+      );
+
+      // update parsed array immutably
+      const newParsed = [...prev];
+      newParsed[index] = { ...prev[index], notes: updatedNotes };
+
+      localStorage.setItem("data", JSON.stringify(newParsed));
+      return newParsed;
+    });
+
     setdeleteid(null)
     cancelpop();
   }
 
   return (
-    <div className='relative min-h-[91vh] bg-[linear-gradient(135deg,#FFCF71_10%,#2376DD_100%)] font-bold' >
+    <div className='relative min-h-screen pt-28 sm:pt-15 bg-[linear-gradient(135deg,#FFCF71_10%,#2376DD_100%)] font-bold' >
       {
         notpop=="add"? <AddNote addition={{addNote:addNote, cancelpop:cancelpop, addtext:"Add Note", class:"", pad:"py-3", click:"add" }} /> : 
         notpop=="update"? <AddNote addition={{updateNote:updateNote, cancelpop:cancelpop, addtext:"Update Note", class:"hidden", pad:"-py-3", click:"update" }} />:""
@@ -112,9 +163,12 @@ export default function DAta(props) {
 
         {/* Card Divs */}
         <div>
-         {
+          {
             !parsed?"":
-            parsed.map((item,i)=>{
+            parsed.map((items,i)=>{
+            if(items.email === par){
+             return parsed[i].notes.map((item,i)=>{
+
             return <div key={i} className='p-3 rounded-lg mx-2 my-6 text-[18px] bg-white shadow-lg'>
               <div className='flex justify-between'> 
                 <h1 className='text-green-700 font-bold text-[25px]'>{item.title}</h1>
@@ -136,10 +190,14 @@ export default function DAta(props) {
               <h1 className='wrap-anywhere'>Tag : {item.tag}</h1>
               <h1 className='wrap-anywhere'>Description : {item.description}</h1>
             </div>
-        
             })
-          }
+            }else{
+              return ""
+            }
 
+            }) 
+
+          } 
 
         </div>
 

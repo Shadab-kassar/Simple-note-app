@@ -69,7 +69,7 @@ export default function AddNote(props) {
               <div className={`bg-yellow mb-2 relative w-[50%] mx-auto ${checkempty?"relative":"hidden"} `}>
                 <div className='absolute z-12 rounded-md'>
                 </div>
-                <h1 className=''>Please Enter All fields</h1>
+                <h1 className='text-red-500 font-bold'>Please Enter All fields</h1>
               </div>
           </div>
             

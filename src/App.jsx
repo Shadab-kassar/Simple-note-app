@@ -1,54 +1,31 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
 import './App.css'
 import Navbar from './components/Navbar'
-import Data from './components/Data'
-import AddNote from './components/AddNote'
+import Login from './components/Login'
+import Signup from './components/Signup'
+import { BrowserRouter, Routes, Route } from 'react-router'
+import Home from './components/Home'
+import Data from './components/Data';
+import { useState } from 'react'
+import Protected from './components/Protected'
+
 
 function App() {
-  const [addpop, setAddPop] = useState(false);
 
-  // let data=[
-  //   {
-  //     id:1,
-  //     title:"id-1",
-  //     tag:"abc",
-  //     decrptiom:"Hello how are You"
-  //   },
-  //   {
-  //     id:2,
-  //     title:"id-2",
-  //     tag:"abc",
-  //     decrptiom:"Hello how are You"
-  //   },
-  //   {
-  //     id:3,
-  //     title:"id-3",
-  //     tag:"abc",
-  //     decrptiom:"Hello how are You"
-  //   },
-  //   {
-  //     id:4,
-  //     title:"id-4",
-  //     tag:"abc",
-  //     decrptiom:"Hello how are You"
-  //   },
-  //   {
-  //     id:5,
-  //     title:"id-5",
-  //     tag:"abc",
-  //     decrptiom:"Hello how are You"
-  //   },
-  // ]
+  const [email, setEmail] = useState("");
 
-  // localStorage.setItem("data",JSON.stringify(data))
+  const fun=(emails)=>{
+    setEmail(emails)
+  }
 
   return (
-    <>
-      <Navbar/>
-      <Data addpop={addpop} />
-    </>
+    <BrowserRouter>
+      <Navbar email={email} />
+      <Routes>
+        <Route path={`/`} element={ <Protected Component={Data}/> } />
+        <Route path='/login/' element={<Login />}  />
+        <Route path='/signup' element={ <Signup/> }/>
+      </Routes>
+    </BrowserRouter>
   )
 }
 
